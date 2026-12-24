@@ -11,11 +11,11 @@ Max chain runs: <number of unchecked checklist items at creation>
 ```
 
 - `Chain runs` increments by 1 each time `run-plan-chain.sh` invokes `claude -p` for a checklist item. Reset to 0 when the checklist empties or a new feature overwrites the plan.
-- `Max chain runs` is the safety cap. Set it equal to the number of unchecked checklist items at plan-creation time (not a fixed default) — one chain run per remaining item, no slack. `run-plan-chain.sh` refuses to continue once `Chain runs >= Max chain runs` — stops without invoking `claude -p` again, leaves the plan file as the record of why. If the checklist grows later (a new item added mid-cycle), bump `Max chain runs` by the same amount when adding it.
+- `Max chain runs` is the safety cap. Set it equal to the number of unchecked checklist items at plan-creation time (not a fixed default) — one chain run per remaining item, no slack. `run-plan-chain.sh` refuses to continue once `Chain runs >= Max chain runs` — stops without invoking `claude -p` again, leaves the plan file as the record of why. If the checklist grows later (a new item added mid-cycle), bump `Max chain runs` by the same amount when adding it. The script reads the cap once at launch, so a bump made during a chain takes effect only when a person starts it again.
 
 ## Checklist
 
-One line per atomizable action — anything that persists something a later action depends on (a PRD file, an issue file, a merged TDD step, a retrospective report). Mark the box when the artifact exists on disk, not when it's merely planned.
+One `- [ ] text` line (exactly this format, the script refuses others) per atomizable action — anything that persists something a later action depends on (a PRD file, an issue file, a merged TDD step, a retrospective report). Mark the box when the artifact exists on disk, not when it's merely planned.
 
 ```
 - [ ] to-prd <feature-slug>
@@ -41,7 +41,7 @@ Next: <precise next action>
 
 `run-plan-chain.sh` bumps `Chain runs` itself, once, right before invoking `claude -p` for the next item — that field is exclusively the script's to write. Before finishing, the session executing an item must NOT touch the `Chain runs:` line at all (not increment it, not "correct" it, not reset it except in the one case below) — doing so double-counts against `Max chain runs` and makes the cap trigger early. The session must:
 
-1. mark its item `[x]` here in `PLAN.md`;
+1. mark its item `[x]` here in `PLAN.md` without rewording it (a note after the original text is fine);
 2. if the item is an issue (`.scratch/<feature-slug>/issues/NN-*.md`), also update that issue file itself: set `Status: done` and check off its own acceptance criteria — `PLAN.md` tracks the chain's progress, but the issue tracker is the actual source of truth (follow the project's own issue-tracker or Definition of Done rules, if it documents any) and nothing else updates it;
 3. write the next item's checklist line and the `Next action` field precisely enough for a fresh `claude -p` process with zero prior context to act on without asking clarifying questions;
 4. commit everything, including this file and the issue file — `run-plan-chain.sh` refuses to continue on a dirty working tree.
