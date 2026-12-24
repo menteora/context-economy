@@ -124,6 +124,8 @@ Token stimati come caratteri/4, quindi approssimati. Le sole descrizioni, presen
 
 ## Raccomandazioni in ordine di priorità
 
+> Stato al 24 dicembre 2026: applicate le raccomandazioni 2-7. La 1 è parziale: `context-report.py` ricava i token dai transcript, ma l'esperimento non è stato eseguito e l'efficacia resta non dimostrata. Le valutazioni e i riferimenti di riga sopra descrivono le skill nel commit `0690642`.
+
 1. **Misurare prima di aggiungere altro**, con l'esperimento qui sotto. Lo script dovrebbe usare `--output-format json` e salvare costo e token per voce.
 2. **Rendere sicura la catena:**
    - controllare l'albero git anche dopo ogni sessione;

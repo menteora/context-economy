@@ -15,17 +15,16 @@ Max chain runs: <number of unchecked checklist items at creation>
 
 ## Checklist
 
-One `- [ ] text` line (exactly this format, the script refuses others) per atomizable action — anything that persists something a later action depends on (a PRD file, an issue file, a merged TDD step, a retrospective report). Mark the box when the artifact exists on disk, not when it's merely planned.
+One `- [ ] text` line (exactly this format, the script refuses others) per atomizable action — anything that persists something a later action depends on (a PRD file, an issue file, a merged TDD step). Mark the box when the artifact exists on disk, not when it's merely planned.
 
 ```
 - [ ] to-prd <feature-slug>
 - [ ] to-issue <feature-slug> (one per issue the PRD implies)
 - [ ] implement issue 01 (tdd)
 - [ ] implement issue 02 (tdd)
-- [ ] context-retrospective for <feature-slug>
 ```
 
-Adjust the phase list per feature — some features skip PRD/issue steps, some need more implementation items. Keep each item specific enough that a brand-new, non-interactive `claude -p` process with zero prior context can act on it without asking what it means — it cannot ask clarifying questions back.
+Adjust the phase list per feature — some features skip PRD/issue steps, some need more implementation items. Add a final `context-retrospective for <feature-slug>` item only when the cycle is worth measuring: it costs a session. Keep each item specific enough that a brand-new, non-interactive `claude -p` process with zero prior context can act on it without asking what it means — it cannot ask clarifying questions back.
 
 Start an item with `MANUAL` when only a person can do it (a login, an approval, a purchase): `run-plan-chain.sh` stops there instead of dispatching it.
 
